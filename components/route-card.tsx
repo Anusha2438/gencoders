@@ -1,8 +1,10 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { MapPin, Fuel, Leaf, Clock, TrendingDown } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { MapPin, Fuel, Leaf, Clock, TrendingDown, TrafficCone, Octagon, Road, Mountain } from "lucide-react"
 import { cn } from "@/lib/utils"
+import type { RouteFactors } from "./route-factors"
 
 interface RouteCardProps {
   routeName: string
@@ -10,9 +12,24 @@ interface RouteCardProps {
   duration: string
   fuel: string
   co2: string
+  factors?: RouteFactors
   isBestEco?: boolean
   isSelected?: boolean
   onClick?: () => void
+}
+
+const trafficBadgeColors = {
+  low: "bg-green-500/20 text-green-400 border-green-500/30",
+  moderate: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+  high: "bg-orange-500/20 text-orange-400 border-orange-500/30",
+  severe: "bg-red-500/20 text-red-400 border-red-500/30"
+}
+
+const elevationBadgeColors = {
+  flat: "bg-green-500/20 text-green-400 border-green-500/30",
+  rolling: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+  hilly: "bg-orange-500/20 text-orange-400 border-orange-500/30",
+  mountainous: "bg-red-500/20 text-red-400 border-red-500/30"
 }
 
 export function RouteCard({
@@ -21,6 +38,7 @@ export function RouteCard({
   duration,
   fuel,
   co2,
+  factors,
   isBestEco = false,
   isSelected = false,
   onClick,
@@ -92,6 +110,69 @@ export function RouteCard({
             )}>{co2}</p>
           </div>
         </div>
+        
+        {/* Route Factors Summary */}
+        {factors && (
+          <>
+            <div className="h-px bg-border" />
+            <div className="space-y-3">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Route Factors</p>
+              <div className="grid grid-cols-2 gap-2">
+                {/* Traffic */}
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-secondary">
+                  <TrafficCone className="h-3.5 w-3.5 text-muted-foreground" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-muted-foreground">Traffic</p>
+                    <Badge 
+                      variant="outline" 
+                      className={cn(
+                        "text-xs capitalize mt-0.5", 
+                        trafficBadgeColors[factors.trafficCongestion.level]
+                      )}
+                    >
+                      {factors.trafficCongestion.level}
+                    </Badge>
+                  </div>
+                </div>
+                
+                {/* Stop & Go */}
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-secondary">
+                  <Octagon className="h-3.5 w-3.5 text-muted-foreground" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-muted-foreground">Stops</p>
+                    <p className="text-sm font-medium">{factors.stopAndGo.stops}</p>
+                  </div>
+                </div>
+                
+                {/* Road Type */}
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-secondary">
+                  <Road className="h-3.5 w-3.5 text-muted-foreground" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-muted-foreground">Road</p>
+                    <p className="text-sm font-medium capitalize">{factors.roadType.type}</p>
+                  </div>
+                </div>
+                
+                {/* Elevation */}
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-secondary">
+                  <Mountain className="h-3.5 w-3.5 text-muted-foreground" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-muted-foreground">Elevation</p>
+                    <Badge 
+                      variant="outline" 
+                      className={cn(
+                        "text-xs capitalize mt-0.5", 
+                        elevationBadgeColors[factors.elevation.profile]
+                      )}
+                    >
+                      {factors.elevation.profile}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   )
